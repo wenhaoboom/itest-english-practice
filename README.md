@@ -2,7 +2,7 @@
 
 一个单文件、纯前端的硕士学位英语机考练习网页，打开即用，无需安装，无需联网，无需注册。
 
-在线使用：https://wenhaoboom.github.io/itest-english-practice/
+在线使用：https://wenhaoboom.github.io/unipus_practice.html/
 
 功能
 题库：2023 年模拟题、English A 模拟卷 2/3/4、iTEST 机考模拟题库（10 套）。
