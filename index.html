@@ -586,10 +586,13 @@ function pickRandom(arr, n) {
 
 function generateRandomPaper() {
   const bank = PAPER_MAP["all_bank"];
+  const stdCloze = bank.cloze.filter(p => Object.keys(p.answers).length === 5);
+  const stdOrdering = bank.ordering.filter(t => Object.keys(t.answers).length === 5);
+  const stdReading = bank.reading.filter(g => g.questions.length === 5);
   const vocab = pickRandom(bank.vocab, 20).map((q, i) => ({ ...q, num: i + 1, group: "随机标准模拟卷" }));
-  const cloze = pickRandom(bank.cloze, 2).map((p, i) => ({ ...p, index: i + 1 }));
-  const ordering = pickRandom(bank.ordering, 1).map((t, i) => ({ ...t, index: i + 1 }));
-  const reading = pickRandom(bank.reading, 1).map((g, i) => ({ ...g, index: i + 1 }));
+  const cloze = pickRandom(stdCloze, 2).map((p, i) => ({ ...p, index: i + 1 }));
+  const ordering = pickRandom(stdOrdering, 1).map((t, i) => ({ ...t, index: i + 1 }));
+  const reading = pickRandom(stdReading, 1).map((g, i) => ({ ...g, index: i + 1 }));
   return {
     id: "random_std",
     name: "随机标准模拟卷（20+10+5+5=40分）",
@@ -641,7 +644,10 @@ function loadState() {
       appState = { ...appState, ...parsed };
     }
   } catch (e) {}
-  if (!appState.randomPaper) appState.randomPaper = generateRandomPaper();
+  if (!appState.randomPaper || getPaperItems(appState.randomPaper).length !== 40) {
+    appState.randomPaper = generateRandomPaper();
+    appState.sessions["random_std"] = defaultSession();
+  }
   if (!PAPER_MAP[appState.activePaperId] && appState.activePaperId !== "random_std") {
     appState.activePaperId = "mock2023";
   }
@@ -655,7 +661,10 @@ function saveState() {
 
 function getCurrentPaper() {
   if (appState.activePaperId === "random_std") {
-    if (!appState.randomPaper) appState.randomPaper = generateRandomPaper();
+    if (!appState.randomPaper || getPaperItems(appState.randomPaper).length !== 40) {
+    appState.randomPaper = generateRandomPaper();
+    appState.sessions["random_std"] = defaultSession();
+  }
     return appState.randomPaper;
   }
   return PAPER_MAP[appState.activePaperId] || PAPER_MAP["mock2023"];
